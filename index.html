@@ -639,9 +639,9 @@
               <textarea id="guest-message" name="message" placeholder="Laissez-nous un petit mot…"></textarea>
             </div>
             <button class="button form-submit" type="submit">Répondre sur WhatsApp</button>
-            <p class="privacy-note">Votre réponse sera préparée dans WhatsApp. Une connexion à WhatsApp est nécessaire ; appuyez ensuite sur « Envoyer » pour la transmettre.</p>
+            <p class="privacy-note">Un compte WhatsApp personnel ou Business connecté suffit. Appuyez ensuite sur « Envoyer » dans l’application pour transmettre votre réponse.</p>
             <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
-            <a class="form-whatsapp-link" id="whatsapp-fallback" href="#" target="_blank" rel="noopener noreferrer" hidden>Réessayer d’ouvrir la conversation WhatsApp.</a>
+            <a class="form-whatsapp-link" id="whatsapp-fallback" href="#" target="_blank" rel="noopener noreferrer" hidden>Si l’application ne s’ouvre pas, continuer sur WhatsApp Web.</a>
           </form>
         </section>
         <footer class="footer">Au plaisir de vous retrouver</footer>
@@ -689,16 +689,18 @@
         `Coordonnées : ${contact}`,
         response.message ? `Message : ${response.message}` : null
       ].filter(Boolean).join("\n");
-      const whatsappUrl = `https://wa.me/2250789288202?text=${encodeURIComponent(message)}`;
+      const encodedMessage = encodeURIComponent(message);
+      const whatsappAppUrl = `whatsapp://send?phone=2250789288202&text=${encodedMessage}`;
+      const whatsappWebUrl = `https://wa.me/2250789288202?text=${encodedMessage}`;
 
-      document.querySelector("#whatsapp-fallback").href = whatsappUrl;
+      document.querySelector("#whatsapp-fallback").href = whatsappWebUrl;
       document.querySelector("#whatsapp-fallback").hidden = false;
-      document.querySelector("#form-message").textContent = "Votre réponse est prête. Si WhatsApp ne vous amène pas à la conversation, utilisez le lien ci-dessous.";
+      document.querySelector("#form-message").textContent = "Votre réponse est prête. Si l’application ne s’ouvre pas, utilisez le lien WhatsApp Web ci-dessous.";
 
       if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-        window.location.assign(whatsappUrl);
+        window.location.assign(whatsappAppUrl);
       } else {
-        window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+        window.open(whatsappWebUrl, "_blank", "noopener,noreferrer");
       }
     });
   </script>
