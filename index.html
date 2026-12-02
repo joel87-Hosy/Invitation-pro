@@ -641,7 +641,7 @@
             <button class="button form-submit" type="submit">Répondre sur WhatsApp</button>
             <p class="privacy-note">Votre réponse sera préparée dans WhatsApp. Une connexion à WhatsApp est nécessaire ; appuyez ensuite sur « Envoyer » pour la transmettre.</p>
             <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
-            <a class="form-whatsapp-link" id="whatsapp-fallback" href="#" target="_blank" rel="noopener noreferrer" hidden>Ouvrir WhatsApp Web si l’application ne s’ouvre pas.</a>
+            <a class="form-whatsapp-link" id="whatsapp-fallback" href="#" target="_blank" rel="noopener noreferrer" hidden>Réessayer d’ouvrir la conversation WhatsApp.</a>
           </form>
         </section>
         <footer class="footer">Au plaisir de vous retrouver</footer>
@@ -689,12 +689,17 @@
         `Coordonnées : ${contact}`,
         response.message ? `Message : ${response.message}` : null
       ].filter(Boolean).join("\n");
-      const whatsappUrl = `https://api.whatsapp.com/send?phone=2250789288202&text=${encodeURIComponent(message)}`;
+      const whatsappUrl = `https://wa.me/2250789288202?text=${encodeURIComponent(message)}`;
 
       document.querySelector("#whatsapp-fallback").href = whatsappUrl;
       document.querySelector("#whatsapp-fallback").hidden = false;
-      document.querySelector("#form-message").textContent = "WhatsApp s’ouvre avec votre réponse. Si la page vous le demande, connectez-vous à votre compte WhatsApp.";
-      window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+      document.querySelector("#form-message").textContent = "Votre réponse est prête. Si WhatsApp ne vous amène pas à la conversation, utilisez le lien ci-dessous.";
+
+      if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+        window.location.assign(whatsappUrl);
+      } else {
+        window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+      }
     });
   </script>
 </body>
