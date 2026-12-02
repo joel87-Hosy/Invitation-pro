@@ -320,6 +320,14 @@
     .detail-icon svg { width: 18px; height: 18px; }
     .detail-label { margin: 0 0 5px; color: var(--muted); font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; }
     .detail-value { margin: 0; font: 1.12rem var(--serif); }
+    .detail-map-hint {
+      display: inline-block;
+      margin-top: 7px;
+      color: #a6531e;
+      font-size: .68rem;
+      font-weight: 700;
+      text-underline-offset: 3px;
+    }
 
     .content {
       display: grid;
@@ -573,7 +581,11 @@
             <a class="detail-icon detail-icon-link" href="https://maps.app.goo.gl/BUssSUPCqRPp5Y777?g_st=aw" target="_blank" rel="noopener noreferrer" aria-label="Ouvrir l’itinéraire dans Google Maps">
               <svg viewBox="0 0 24 24" fill="none"><path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0Z" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="10" r="2.2" stroke="currentColor" stroke-width="1.4"/></svg>
             </a>
-            <div><p class="detail-label">Où</p><p class="detail-value">Yopougon, Ananeraie<br>À 100 m de la pharmacie Alicia</p></div>
+            <div>
+              <p class="detail-label">Où</p>
+              <p class="detail-value">Yopougon, Ananeraie<br>À 100 m de la pharmacie Alicia</p>
+              <a class="detail-map-hint" href="https://maps.app.goo.gl/BUssSUPCqRPp5Y777?g_st=aw" target="_blank" rel="noopener noreferrer">Cliquer ici pour ouvrir Google Maps</a>
+            </div>
           </div>
         </div>
 
@@ -627,9 +639,9 @@
               <textarea id="guest-message" name="message" placeholder="Laissez-nous un petit mot…"></textarea>
             </div>
             <button class="button form-submit" type="submit">Répondre sur WhatsApp</button>
-            <p class="privacy-note">WhatsApp s’ouvrira avec votre réponse préremplie. Appuyez sur « Envoyer » dans WhatsApp pour la transmettre.</p>
+            <p class="privacy-note">Votre réponse sera préparée dans WhatsApp. Une connexion à WhatsApp est nécessaire ; appuyez ensuite sur « Envoyer » pour la transmettre.</p>
             <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
-            <a class="form-whatsapp-link" id="whatsapp-fallback" href="#" target="_blank" rel="noopener noreferrer" hidden>Si WhatsApp ne s’ouvre pas, cliquez ici.</a>
+            <a class="form-whatsapp-link" id="whatsapp-fallback" href="#" target="_blank" rel="noopener noreferrer" hidden>Ouvrir WhatsApp Web si l’application ne s’ouvre pas.</a>
           </form>
         </section>
         <footer class="footer">Au plaisir de vous retrouver</footer>
@@ -650,10 +662,16 @@
       }, 420);
     });
 
-    document.querySelector("#rsvp-form").addEventListener("submit", (event) => {
+    const rsvpForm = document.querySelector("#rsvp-form");
+    const contactInput = document.querySelector("#guest-contact");
+
+    contactInput.addEventListener("input", () => {
+      contactInput.setCustomValidity("");
+    });
+
+    rsvpForm.addEventListener("submit", (event) => {
       event.preventDefault();
       const form = event.currentTarget;
-      const contactInput = form.elements.namedItem("contact");
       const contact = contactInput.value.trim();
       const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
       const phoneDigits = contact.replace(/\D/g, "");
@@ -671,11 +689,11 @@
         `Coordonnées : ${contact}`,
         response.message ? `Message : ${response.message}` : null
       ].filter(Boolean).join("\n");
-      const whatsappUrl = `https://wa.me/2250789288202?text=${encodeURIComponent(message)}`;
+      const whatsappUrl = `https://api.whatsapp.com/send?phone=2250789288202&text=${encodeURIComponent(message)}`;
 
       document.querySelector("#whatsapp-fallback").href = whatsappUrl;
       document.querySelector("#whatsapp-fallback").hidden = false;
-      document.querySelector("#form-message").textContent = "Votre réponse est prête. Envoyez-la depuis la conversation WhatsApp.";
+      document.querySelector("#form-message").textContent = "WhatsApp s’ouvre avec votre réponse. Si la page vous le demande, connectez-vous à votre compte WhatsApp.";
       window.open(whatsappUrl, "_blank", "noopener,noreferrer");
     });
   </script>
